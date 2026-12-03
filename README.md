@@ -105,6 +105,7 @@ novamart-retail-analysis/
 │
 ├── notebooks/
 │   └── 01_data_quality_assessment.ipynb
+    └── 02_data_quality_findings.ipynb
 │
 ├── README.md
 └── .gitignore
