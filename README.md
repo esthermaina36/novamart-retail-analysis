@@ -1,96 +1,275 @@
-﻿# novamart-retail-analysis
-
-# NovaMart Retail Analysis
+﻿# NovaMart Retail Analysis
 
 ## Project Overview
 
-This project explores a synthetic retail dataset containing order transactions, customer information, and product details.
+NovaMart Retail Analysis is an exploratory data analysis project based on a synthetic retail dataset containing order transactions, customer information, and product details.
 
-The objective is to investigate the dataset, identify data-quality issues, understand sales patterns, and eventually generate insights that can support business decision-making.
+The objective is to assess data quality, investigate sales performance, understand customer and product behaviour, and identify patterns that may support business decision-making.
 
-The analysis is being conducted using Python, with further exploration and analysis planned using SQL and Power BI.
+The project uses Python for data cleaning and exploratory data analysis, with SQL and Power BI planned for subsequent stages.
 
 ## Dataset Description
 
-The dataset consists of three CSV files:
+The original dataset consists of three CSV files:
 
-- **orders.csv:** Contains 2,508 rows and 16 columns.
-- **customers.csv:** Contains 350 rows ands 8 columns.
-- **products.csv:** Contains 60 rows ands 6 columns.
+- **Orders:** 2,508 rows and 16 columns.
+- **Customers:** 350 rows and 8 columns.
+- **Products:** 60 rows and 6 columns.
 
-The three datasets are related through customer and product IDs
-Customer table has CustomerID as the primary key, and product table has product Id as its primary keys.
-These 2 keys serve as foreign keysin order table.
-
+The datasets are related through customer and product identifiers. `CustomerID` and `ProductID` identify records in the customer and product datasets and are used to link those records to the orders dataset.
 
 ## Tools and Technologies
 
 - Python
 - Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- SciPy
 - Jupyter Notebook
 - Git and GitHub
 
+## Project Workflow
 
-## Investigation 1: Data Quality Assessment
+The project is being completed in stages:
 
-The initial investigation focused on understanding the structure of the datasets and identifying missing values, duplicates, invalid values, and inconsistencies.
+1. Data quality assessment
+2. Data cleaning and preparation
+3. Exploratory data analysis
+4. SQL analysis
+5. Power BI dashboard development
 
-### 1. Dataset Structure
+---
 
-The orders dataset contains 2,508 records and 16 columns. The customers dataset contains 350 records and 8 columns, while the products dataset contains 60 records and 6 columns.
+## 1. Data Quality Assessment
 
-### 2. Duplicate Records
+The initial investigation examined the structure of the datasets and identified missing values, duplicate records, invalid values, and inconsistencies.
 
-The orders dataset contains 8 duplicate records. The customers and products datasets contain no duplicate records.
+### Dataset Structure and Duplicates
 
-### 3. Missing Values
+The original orders dataset contained 2,508 records, including 8 exact duplicate rows. The customers and products datasets contained no duplicate records.
 
-The investigation identified missing values in six columns across the datasets:
+The eight duplicate order rows were removed during cleaning, leaving 2,500 order records.
 
-- `orders.CustomerID` contains 18 missing records.
-- `orders.DiscountPct` contains 15 missing records.
-- `orders.ShippingDays` contains 35 missing records.
-- `orders.SalesChannel` contains 22 missing records.
-- `customers.City` contains 8 missing records.
-- `products.Subcategory` contains 4 missing records.
+### Missing Values
 
-### 4. Invalid and Inconsistent Values
+The initial assessment identified missing values in six columns:
 
-The investigation identified the following data-quality issues:
+- `orders.CustomerID`: 18 missing records.
+- `orders.DiscountPct`: 15 missing records.
+- `orders.ShippingDays`: 35 missing records.
+- `orders.SalesChannel`: 22 missing records.
+- `customers.City`: 8 missing records.
+- `products.Subcategory`: 4 missing records.
 
-- Six order records have a quantity of zero.
-- Five order records have a negative unit price of -1.
-- Nine records have a shipping duration of 45 days, which requires further investigation.
-- The `SalesChannel` column contains an inconsistent value (`" online "`) alongside the standard `"Online"` category.
-- The `SalesChannel` column also contains missing values.
+### Invalid and Inconsistent Values
 
-### 5. Sales Amount Validation
+The investigation identified several issues requiring further examination:
 
-The recorded `SalesAmount` was compared against an independently calculated expected sales amount using the formula:
+- Six order records had a quantity of zero despite having positive sales amounts.
+- Five order records had a negative unit price of -1.
+- Nine records had a shipping duration of 45 days.
+- The `SalesChannel` column contained inconsistent formatting, including values with leading or trailing spaces.
+- Some records had missing customer identifiers and other incomplete fields.
+
+These issues were investigated before deciding which values to retain, standardise, reconstruct, or flag.
+
+### Sales Amount Validation
+
+The recorded `SalesAmount` was compared against an independently calculated expected sales amount:
 
 `Quantity × UnitPrice × (1 - DiscountPct)`
 
-The comparison identified 11 records with absolute differences greater than 10.
+Eleven records initially had absolute differences greater than 10. Further investigation established that six involved zero quantities and five involved negative unit prices. The remaining records had differences within a few cents, consistent with rounding.
 
-Further investigation established that six of these records have a quantity of zero, while the remaining five have a unit price of -1. There are no overlapping records between these two groups.
+### Missing Discount Investigation
 
-The remaining records have differences within a few cents, consistent with rounding.
+Fifteen records had missing discount percentages.
 
-### 6. Missing Discount Investigation
+The implied discounts were calculated using the recorded sales amount, quantity, and unit price. The results indicated:
 
-Fifteen records have missing discount percentages.
+- 8 records with an implied discount of 0%.
+- 1 record with an implied discount of 5%.
+- 3 records with an implied discount of 10%.
+- 3 records with an implied discount of 25%.
 
-Their recorded sales amounts have been extracted for further investigation. It has not yet been established whether the missing discounts were zero or whether discounts were applied but not recorded.
+The inferred values matched the discount categories used in the dataset. They were reconstructed and retained with a separate traceability indicator.
 
-## Current Project Status
+### OrderID Consistency
 
-The initial data-quality assessment is underway.
+An investigation identified 277 repeated OrderIDs among 2,202 distinct OrderID values.
 
-The dataset inspection, assessment of dataset dimensions, duplicate assessment, and missing-value assessment have been completed.
+Further examination showed that repeated identifiers could be associated with different customers and different dates. This suggested that `OrderID` was not a reliable globally unique transaction identifier in the supplied dataset.
 
-The initial sales amount validation has also been completed, while the investigation of invalid values is still in progress.
+The issue was documented rather than assuming that every repeated OrderID represented a duplicate transaction.
 
-The missing discount investigation is pending, as are data cleaning, exploratory data analysis, SQL analysis, and the development of a Power BI dashboard.
+---
+
+## 2. Data Cleaning and Preparation
+
+Data cleaning was completed using separate working copies of the original datasets. The raw files were preserved.
+
+### Orders
+
+The orders dataset was cleaned and reduced from 2,508 to 2,500 records after removing eight exact duplicate rows.
+
+The cleaning process included:
+
+- Removing unnecessary spreadsheet helper columns.
+- Converting `OrderDate` to a datetime format.
+- Converting `ShippingDays` to a nullable integer type.
+- Standardising `SalesChannel` formatting.
+- Reconstructing 15 missing discount percentages.
+- Adding a `DiscountPct_Inferred` indicator to identify reconstructed values.
+- Retaining missing `CustomerID`, `ShippingDays`, and `SalesChannel` values where reliable reconstruction was not possible.
+
+The final cleaned orders dataset contains **2,500 rows and 17 columns**.
+
+### Customers
+
+The customers dataset was checked for missing values, duplicate identifiers, inconsistent entries, and unusual age values.
+
+The cleaning process included converting `SignupDate` to datetime format and retaining the eight missing city values because there was insufficient evidence to reconstruct them reliably.
+
+The final cleaned customers dataset contains **350 rows and 8 columns**.
+
+### Products
+
+Four missing product subcategories were reconstructed using product names and the existing category/subcategory relationships.
+
+A `Subcategory_Inferred` indicator was added to identify the reconstructed values.
+
+The product dataset was also examined for duplicate identifiers, inconsistent category relationships, and unusual pricing values.
+
+Gross profit and gross profit margin were derived for product-level analysis.
+
+The final cleaned products dataset contains **60 rows and 9 columns**.
+
+### Cleaned Data Files
+
+The cleaned datasets were exported to:
+
+- `data/clean/orders_clean.csv`
+- `data/clean/customers_clean.csv`
+- `data/clean/products_clean.csv`
+
+All three cleaned files were reloaded and checked to confirm their expected dimensions.
+
+---
+
+## 3. Exploratory Data Analysis
+
+Exploratory data analysis is currently being conducted using the cleaned datasets.
+
+### 3.1 Sales Performance and Trends
+
+The sales investigation examined annual revenue, order-line volume, average sales per order line, monthly trends, quarterly performance, and annual growth.
+
+Key findings:
+
+- 2025 recorded the highest annual sales, at approximately 112.12 million.
+- Order-line volume declined from 653 in 2022 to 599 in 2025.
+- Average sales per order line increased every year, from approximately 162,281 in 2022 to 187,171 in 2025.
+- Overall annual revenue increased by approximately 5.80% between 2022 and 2025.
+- Annual revenue growth was positive in 2023, declined in 2024, and recovered in 2025.
+- Monthly sales fluctuated across the four years, with no clear recurring seasonal pattern.
+- Average quarterly revenue was relatively balanced, with Q1 recording the highest average and Q2 the lowest.
+
+These findings suggest that revenue increased despite a decline in the number of recorded order lines.
+
+### 3.2 Customer Analysis
+
+The customer investigation examined customer segments, gender, age, geographical distribution, signup patterns, and recorded sales contributions.
+
+Key findings:
+
+- Consumer customers represented 56% of the customer base, followed by Corporate customers at 26.3% and Small Business customers at 17.7%.
+- The gender distribution was relatively balanced.
+- Customer ages ranged from 18 to 75, with an average age of approximately 47.
+- Rift Valley had the highest customer count, while Nyanza had the lowest.
+- The top three regions by customer count were Rift Valley, Eastern, and Central.
+- Customer age distributions were broadly similar across the three customer segments.
+- November recorded the highest combined number of customer signups across the available years.
+
+Consumer customers contributed the largest share of recorded sales, approximately 57.14%.
+
+Average total recorded sales per customer were relatively similar across the three customer segments, although Consumer customers had the highest average.
+
+Regional analysis also showed that the regions with the largest customer populations generally contributed the most sales. However, average sales per customer varied across regions.
+
+### 3.3 Product Analysis
+
+The product investigation examined category-level sales, quantities, revenue contributions, gross profit, gross profit margins, top-performing products, and returns.
+
+Key findings:
+
+- Home & Kitchen generated the highest category revenue, contributing approximately 23.72% of total sales.
+- Electronics recorded the highest total gross profit.
+- Furniture recorded the highest category-level gross profit margin, at approximately 42.67%.
+- Sports recorded the highest quantity sold.
+- Office Supplies generated the lowest category revenue.
+- Eight products appeared in both the top ten products by revenue and the top ten by gross profit.
+
+The analysis also examined returned order lines:
+
+- 170 order lines were marked as returned, representing 6.8% of all order lines.
+- Sports and Home & Kitchen recorded the highest category-level return rates.
+- Electronics recorded the lowest category-level return rate.
+- Marketplace recorded the highest return rate among sales channels.
+
+The revenue associated with returned order lines was approximately 31.56 million. This represents sales associated with returned records, not necessarily the actual financial loss, since refund and recovery information is not available in the dataset.
+
+The `Returned` indicator was also found to align completely with the `OrderStatus` value of `Returned`.
+
+### 3.4 Shipping Performance
+
+The shipping investigation examined shipping duration, shipping cost, outliers, and differences across sales channels, return status, and product categories.
+
+#### Shipping Duration
+
+- The average shipping duration was approximately 9.61 days.
+- The median was 9 days.
+- The middle 50% of shipping durations ranged from 5 to 14 days.
+- Nine records had shipping durations of 45 days and were identified as IQR outliers.
+- These nine records were retained pending further validation.
+
+Average shipping duration was relatively stable across the four years, although 2025 recorded a slightly higher average.
+
+Average shipping durations across sales channels were also very similar.
+
+#### Shipping Cost
+
+- The average shipping cost was approximately 940.49.
+- The median was approximately 953.39.
+- The standard deviation was approximately 494.22.
+- No IQR outliers were identified in shipping costs.
+
+Average shipping costs were relatively similar across sales channels, with Online recording the highest average and Marketplace the lowest.
+
+The correlation between shipping duration and shipping cost was approximately 0.0055, indicating a negligible linear relationship.
+
+#### Shipping and Returns
+
+Returned order lines had a slightly higher average shipping duration than non-returned lines:
+
+- Returned: approximately 9.96 days.
+- Non-returned: approximately 9.58 days.
+
+The difference was small and does not establish that shipping duration causes returns.
+
+#### Shipping by Product Category
+
+Furniture recorded the longest average shipping duration, at approximately 10.13 days, while Electronics recorded the shortest, at approximately 9.04 days.
+
+Furniture also recorded the highest average shipping cost, while Electronics recorded the lowest.
+
+A Kruskal-Wallis test was conducted to compare shipping-cost distributions across the five product categories. The test returned a statistic of approximately 2.9271 and a p-value of 0.5701.
+
+At a 5% significance level, there was insufficient statistical evidence of differences in shipping-cost distributions across product categories.
+
+
+
+
 
 ## Project Structure
 
@@ -98,60 +277,32 @@ The missing discount investigation is pending, as are data cleaning, exploratory
 novamart-retail-analysis/
 │
 ├── data/
-│   └── raw/
-│       ├── orders.csv
-│       ├── customers.csv
-│       └── products.csv
+│   ├── raw/
+│   │   ├── orders.csv
+│   │   ├── customers.csv
+│   │   └── products.csv
+│   │
+│   └── clean/
+│       ├── orders_clean.csv
+│       ├── customers_clean.csv
+│       └── products_clean.csv
 │
 ├── notebooks/
-│   └── 01_data_quality_assessment.ipynb
-    └── 02_data_quality_findings.ipynb
+│   ├── novaretail.ipynb
+│   ├── 02_data_quality_findings.ipynb
+│   ├── 03_data_cleaning.ipynb
+│   └── 04_exploratory_data_analysis.ipynb
 │
 ├── README.md
 └── .gitignore
+```
 
----
+## To do list
+The next stages of the project will include:
 
+- Completing the shipping performance investigation.
+- Investigating additional relationships and patterns in the dataset.
+- Conducting SQL-based analysis.
+- Developing an interactive Power BI dashboard.
+- Documenting final business insights and recommendations.
 
-Fifteen records were found to have missing discount percentages.
-
-Further investigation involved calculating the implied discount using the recorded sales amount, quantity, and unit price. The results indicated that 8 records had an implied discount of 0%, 1 record had 5%, 3 records had 10%, and 3 records had 25%.
-
-All inferred discount percentages matched existing discount categories in the dataset. Recalculating the sales amounts using these inferred values reproduced the recorded sales amounts to two decimal places.
-
-Based on this validation, the inferred discounts were considered suitable candidates for imputation. The original missing values will be preserved for traceability, while the inferred values will be used in the cleaned dataset.
-
-
-
-**Shipping Days**
-- Identified 9 records with shipping durations of 45 days, representing approximately 0.36% of the dataset.
-- All 9 records had either Delivered or Cancelled order statuses.
-- No records had zero or negative shipping durations.
-- These unusually long shipping durations were flagged for further investigation rather than automatically removed.
-
-**Order Status and Returns Consistency**
-- Identified 170 records with an OrderStatus of Returned and a Returned indicator of 1.
-- No mismatches were found between the OrderStatus and Returned columns.
-- Both columns were consistent across the dataset.
-
-**Quantity and Sales Amount**
-- Identified 6 records with a quantity of zero but positive SalesAmount values.
-- All 6 records also had positive calculated TotalCost and Profit values.
-- These records were flagged for further investigation because positive revenue recorded against zero quantity raises questions about the accuracy of the underlying sales information.
-
-**Product Cost and Selling Price**
-- Identified 5 products where UnitCost was greater than UnitPrice.
-- Further investigation is required to establish whether these products generate negative profit after accounting for discounts and shipping costs.
-
-- ### OrderID Consistency
-
-An investigation into OrderID consistency identified 277 OrderIDs (12.58% of 2,202 unique OrderIDs) associated with multiple dates.
-
-Of these, 272 were linked to more than one known CustomerID. All 272 also appeared across multiple dates. Four of the remaining five multi-date OrderIDs contained missing CustomerID values, while one involved the same known customer across different dates and products.
-
-Additionally, 36 OrderIDs had conflicting Returned values. All 36 appeared across multiple dates, and none had conflicting return values within a single date.
-
-These findings suggest possible OrderID reuse across separate transactions. The affected records have been flagged as a potential data-quality issue pending confirmation of the original business rules.
-
-
-TO be updated as I Progress.
