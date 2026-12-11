@@ -296,6 +296,17 @@ novamart-retail-analysis/
 ├── README.md
 └── .gitignore
 ```
+### Recommendation.
+1. Before increasing discounts, NovaMart should evaluate product demand, unit costs and expected profitability. Products with strong demand may not require substantial discounts, while products with lower demand could be considered for targeted promotions. Management should also assess how each discount level affects gross profit and gross margin to avoid reducing profitability unnecessarily.
+
+2. NovaMart should evaluate product categories using both revenue and gross profit. High revenue does not necessarily translate into high profitability because product costs and shipping expenses affect the amount retained as gross profit. Management should therefore consider both measures when making inventory, pricing and product investment decisions.
+
+3. The analysis identified a declining trend in gross profit and gross margin as discount levels increased. However, this relationship does not establish causation. Differences in product costs, quantities sold, product categories and product mix may also influence profitability. Therefore, the results should be interpreted as associations rather than evidence that higher discounts directly cause lower gross margins.
+
+4. The average shipping duration of 9.61 days should be interpreted with caution because 35 order records (1.4% of the dataset) had missing ShippingDays values. These records were excluded from the calculation. If their shipping durations differ systematically from the observed records, the calculated average may not accurately represent the overall shipping performance.
+
+5. The dataset contains reused OrderID values across different customers and dates. This limits the reliability of order frequency calculations because OrderID cannot be treated as a globally unique identifier. Consequently, the actual number of orders may be difficult to establish accurately. NovaMart should review its order identification system and consider introducing unique identifiers for every transaction.
+
 
 ## To do list
 The next stages of the project will include:
