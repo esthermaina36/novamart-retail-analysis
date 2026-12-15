@@ -302,6 +302,20 @@ The dashboard contains the following pages:
 
 The dashboard provides an interactive way to explore sales performance, customer characteristics, product profitability, and operational patterns.
 
+## Power BI Dashboard Screenshots
+
+### 1. Sales Overview
+![Sales Overview](screenshots/salesOverview.png)
+
+### 2. Customer Analysis
+![Customer Analysis](screenshots/customerAnalysis.png)
+
+### 3. Product Performance
+![Product Performance](screenshots/productPerformance.png)
+
+### 4. Operations
+![Operations](screenshots/operations.png)
+
 ## 6. Business Recommendations and Data Considerations
 1. Before increasing discounts, NovaMart should evaluate product demand, unit costs and expected profitability. Products with strong demand may not require substantial discounts, while products with lower demand could be considered for targeted promotions. Management should also assess how each discount level affects gross profit and gross margin to avoid reducing profitability unnecessarily.
 
