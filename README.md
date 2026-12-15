@@ -6,7 +6,7 @@ NovaMart Retail Analysis is an exploratory data analysis project based on a synt
 
 The objective is to assess data quality, investigate sales performance, understand customer and product behaviour, and identify patterns that may support business decision-making.
 
-The project uses Python for data cleaning and exploratory data analysis, with SQL and Power BI planned for subsequent stages.
+The project uses Python for data cleaning, exploratory data analysis, statistical analysis, and data visualization. Power BI was used to develop an interactive, four-page dashboard presenting sales performance, customer analysis, product performance, and operational insights. Git and GitHub were used for version control and project documentation.
 
 ## Dataset Description
 
@@ -27,17 +27,20 @@ The datasets are related through customer and product identifiers. `CustomerID` 
 - Seaborn
 - SciPy
 - Jupyter Notebook
+- Power BI
 - Git and GitHub
 
 ## Project Workflow
 
-The project is being completed in stages:
+The project was completed through the following stages:
 
 1. Data quality assessment
 2. Data cleaning and preparation
-3. Exploratory data analysis
-4. SQL analysis
-5. Power BI dashboard development
+3. Exploratory data analysis (EDA)
+4. Statistical analysis
+5. Data visualization using Python
+6. Interactive dashboard development using Power BI
+7. Documentation and reporting
 
 ---
 
@@ -159,23 +162,23 @@ All three cleaned files were reloaded and checked to confirm their expected dime
 
 ## 3. Exploratory Data Analysis
 
-Exploratory data analysis is currently being conducted using the cleaned datasets.
+Exploratory data analysis was conducted using the cleaned datasets to investigate sales performance, customer behaviour, product performance, shipping operations, and relationships between key business variables.
 
 ### 3.1 Sales Performance and Trends
 
 The sales investigation examined annual revenue, order-line volume, average sales per order line, monthly trends, quarterly performance, and annual growth.
 
-Key findings:
+#### Key Findings
 
 - 2025 recorded the highest annual sales, at approximately 112.12 million.
-- Order-line volume declined from 653 in 2022 to 599 in 2025.
+- Recorded order-line volume declined from 653 in 2022 to 599 in 2025.
 - Average sales per order line increased every year, from approximately 162,281 in 2022 to 187,171 in 2025.
 - Overall annual revenue increased by approximately 5.80% between 2022 and 2025.
 - Annual revenue growth was positive in 2023, declined in 2024, and recovered in 2025.
 - Monthly sales fluctuated across the four years, with no clear recurring seasonal pattern.
 - Average quarterly revenue was relatively balanced, with Q1 recording the highest average and Q2 the lowest.
 
-These findings suggest that revenue increased despite a decline in the number of recorded order lines.
+These findings indicate that revenue increased despite a decline in recorded order-line volume. The consistent increase in average sales per order line contributed to the overall revenue growth.
 
 ### 3.2 Customer Analysis
 
@@ -271,8 +274,48 @@ At a 5% significance level, there was insufficient statistical evidence of diffe
 
 
 
-## Project Structure
+## 4. Python Data Visualization
 
+Following the exploratory data analysis and statistical investigations, 25 visualizations were created using Matplotlib and Seaborn.
+
+The visualizations were used to communicate patterns and findings across several areas:
+
+- **Sales Performance:** Annual and monthly sales trends, quarterly performance, and revenue growth.
+- **Customer Analysis:** Customer distribution, segmentation, geographical patterns, and sales contributions.
+- **Product Performance:** Category-level revenue, quantities sold, gross profit, and gross profit margins.
+- **Returns Analysis:** Return rates across product categories, sales channels, and discount levels.
+- **Shipping Operations:** Shipping duration, shipping costs, and comparisons across different categories.
+- **Discount Analysis:** Relationships between discount levels, sales, and gross profitability.
+
+The visualizations complemented the statistical analysis by making patterns, differences, and relationships easier to interpret.
+
+## 5. Power BI Dashboard
+
+An interactive, four-page Power BI dashboard was developed to present the key findings from the NovaMart retail analysis.
+
+The dashboard contains the following pages:
+
+1. **Sales Overview:** Presents total sales, gross profit, order-line volume, return rate, annual sales trends, and sales performance by product category and channel.
+2. **Customer Analysis:** Examines customer distribution by segment and region, sales contributions, and average sales per customer.
+3. **Product Performance:** Compares product categories using sales, gross profit, gross profit margin, and return rates.
+4. **Operations:** Presents average shipping duration, shipping costs, order status distribution, and return rates across sales channels.
+
+The dashboard provides an interactive way to explore sales performance, customer characteristics, product profitability, and operational patterns.
+
+## 6. Business Recommendations and Data Considerations
+1. Before increasing discounts, NovaMart should evaluate product demand, unit costs and expected profitability. Products with strong demand may not require substantial discounts, while products with lower demand could be considered for targeted promotions. Management should also assess how each discount level affects gross profit and gross margin to avoid reducing profitability unnecessarily.
+
+2. NovaMart should evaluate product categories using both revenue and gross profit. High revenue does not necessarily translate into high profitability because product costs and shipping expenses affect the amount retained as gross profit. Management should therefore consider both measures when making inventory, pricing and product investment decisions.
+
+3. The analysis identified a declining trend in gross profit and gross margin as discount levels increased. However, this relationship does not establish causation. Differences in product costs, quantities sold, product categories and product mix may also influence profitability. Therefore, the results should be interpreted as associations rather than evidence that higher discounts directly cause lower gross margins.
+
+4. The average shipping duration of 9.61 days should be interpreted with caution because 35 order records (1.4% of the dataset) had missing ShippingDays values. These records were excluded from the calculation. If their shipping durations differ systematically from the observed records, the calculated average may not accurately represent the overall shipping performance.
+
+5. The dataset contains reused OrderID values across different customers and dates. This limits the reliability of order frequency calculations because OrderID cannot be treated as a globally unique identifier. Consequently, the actual number of orders may be difficult to establish accurately. NovaMart should review its order identification system and consider introducing unique identifiers for every transaction.
+
+## 7. Project Structure
+
+```text
 
 novamart-retail-analysis/
 │
@@ -287,7 +330,7 @@ novamart-retail-analysis/
 │       ├── customers_clean.csv
 │       └── products_clean.csv
 │
-├── notebooks/
+├── notebook/
 │   ├── novaretail.ipynb
 │   ├── 02_data_quality_findings.ipynb
 │   ├── 03_data_cleaning.ipynb
@@ -296,24 +339,4 @@ novamart-retail-analysis/
 ├── README.md
 └── .gitignore
 ```
-### Recommendation.
-1. Before increasing discounts, NovaMart should evaluate product demand, unit costs and expected profitability. Products with strong demand may not require substantial discounts, while products with lower demand could be considered for targeted promotions. Management should also assess how each discount level affects gross profit and gross margin to avoid reducing profitability unnecessarily.
-
-2. NovaMart should evaluate product categories using both revenue and gross profit. High revenue does not necessarily translate into high profitability because product costs and shipping expenses affect the amount retained as gross profit. Management should therefore consider both measures when making inventory, pricing and product investment decisions.
-
-3. The analysis identified a declining trend in gross profit and gross margin as discount levels increased. However, this relationship does not establish causation. Differences in product costs, quantities sold, product categories and product mix may also influence profitability. Therefore, the results should be interpreted as associations rather than evidence that higher discounts directly cause lower gross margins.
-
-4. The average shipping duration of 9.61 days should be interpreted with caution because 35 order records (1.4% of the dataset) had missing ShippingDays values. These records were excluded from the calculation. If their shipping durations differ systematically from the observed records, the calculated average may not accurately represent the overall shipping performance.
-
-5. The dataset contains reused OrderID values across different customers and dates. This limits the reliability of order frequency calculations because OrderID cannot be treated as a globally unique identifier. Consequently, the actual number of orders may be difficult to establish accurately. NovaMart should review its order identification system and consider introducing unique identifiers for every transaction.
-
-
-## To do list
-The next stages of the project will include:
-
-- Completing the shipping performance investigation.
-- Investigating additional relationships and patterns in the dataset.
-- Conducting SQL-based analysis.
-- Developing an interactive Power BI dashboard.
-- Documenting final business insights and recommendations.
-
+```
